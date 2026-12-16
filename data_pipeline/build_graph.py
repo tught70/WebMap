@@ -1,3 +1,4 @@
+
 import psycopg2
 from collections import defaultdict
 
@@ -14,6 +15,16 @@ def build_graph_pure_python():
     except Exception as e:
         print(f'Lỗi kết nối: {e}')
         return
+
+    #lấy tọa độ của tất cả các node
+    cursor.execute("SELECT nodeid, lat, lon FROM nodes;")
+    node_rows = cursor.fetchall()  # Dữ liệu trả về là list of tuples: [(node_id, lat, lon), ...]
+
+    # Xây dựng một dictionary để lưu trữ tọa độ của các node
+    node_coordinates = {
+        row[0]: (float(row[1], float(row[2])))
+        for row in node_rows
+    }
 
     # truy vấn dữ liệu: Lấy tất cả các node thuộc các way, sắp xếp theo thứ tự 
     query = """
@@ -73,3 +84,4 @@ def build_graph_pure_python():
 
 if __name__ == '__main__':
     my_graph = build_graph_pure_python()
+    
