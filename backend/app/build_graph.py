@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 import psycopg2
 from collections import defaultdict
@@ -18,15 +19,16 @@ def build_graph_pure_python():
         )
     except Exception as e:
         print(f'Lỗi kết nối: {e}')
-        return
+        return None, None
 
     #lấy tọa độ của tất cả các node
-    cursor.execute("SELECT nodeid, lat, lon FROM nodes;")
+    cursor = conn.cursor()
+    cursor.execute("SELECT nodeid, nodelat, nodelon FROM nodes;")
     node_rows = cursor.fetchall()  # Dữ liệu trả về là list of tuples: [(node_id, lat, lon), ...]
 
     # Xây dựng một dictionary để lưu trữ tọa độ của các node
     node_coordinates = {
-        row[0]: (float(row[1], float(row[2])))
+        row[0]: (float(row[1]), float(row[2]))
         for row in node_rows
     }
 
@@ -37,7 +39,6 @@ def build_graph_pure_python():
         ORDER BY wayid, ordernode ASC;
     """
     
-    cursor = conn.cursor()
     cursor.execute(query)
     rows = cursor.fetchall() # Dữ liệu trả về là list of tuples: [(way_id, node_id, seq), ...]
     conn.close()
